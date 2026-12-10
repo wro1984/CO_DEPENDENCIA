@@ -1,7 +1,7 @@
 /* Dependência de Campo — app (modelo da Repaginação do Nível de Serviço): Painel · Localidade · Pesquisa */
 (function () {
   'use strict';
-  const APP_VERSION = '0.1.0';                 // homologação; o desenho e as regras são os do modelo 3.10.0
+  const APP_VERSION = '0.1.1';                 // homologação; o desenho e as regras são os do modelo 3.10.0
   const FORMATO = 3;                           // formato dos dados que o MAPI publica (dependencia_app.FORMATO; mudar os dois juntos)
   const $ = s => document.querySelector(s);
 
@@ -298,7 +298,7 @@
   }
 
   async function iniciar() {
-    if (MODO_MAPI) { window.addEventListener('message', receberDoMapi); }
+    if (MODO_MAPI) { const bt = $('#btHub'); if (bt) bt.hidden = true; window.addEventListener('message', receberDoMapi); }   // dentro do MAPI não há HUB para voltar
     await buscar();
     // atualiza sozinho, só com o app à vista, e ao voltar para ele
     setInterval(() => { if (!document.hidden && Date.now() - ultimaCarga >= ATUALIZA_MS) buscar(); }, 60 * 1000);

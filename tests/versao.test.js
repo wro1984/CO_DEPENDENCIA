@@ -60,6 +60,13 @@ test('a credencial do HUB só é lida (nunca apagada, criada ou gravada)', () =>
   assert.deepStrictEqual(apagados, ['CACHE_DADOS']);
 });
 
+test('o topo tem o botão de voltar ao HUB, escondido no modo MAPI', () => {
+  const html = ler('index.html'), app = ler('app.js');
+  assert.match(html, /<a class="bhub" id="btHub" href="\/"/);
+  assert.match(html, /\.bhub\[hidden\]\{display:none\}/);
+  assert.match(app, /if \(MODO_MAPI\) \{ const bt = \$\('#btHub'\); if \(bt\) bt\.hidden = true;/);
+});
+
 test('o app não guarda dado aberto no aparelho (só o pacote cifrado)', () => {
   const a = ler('app.js');
   assert.ok(!/indexedDB|localStorage|sessionStorage/.test(a));

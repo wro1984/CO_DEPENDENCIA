@@ -25,6 +25,7 @@ Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo.
 | Versão | O que mudou |
 |---|---|
 | 0.1.0 | Primeira versão de homologação: o modelo 3.10.0 com dados cifrados do MAPI (HUB), modo MAPI, sem `data.txt`, sem dado aberto no aparelho, CSP e service worker próprios |
+| 0.1.1 | Botão **voltar ao HUB** no topo (escondido dentro do MAPI) |
 
 ## Desenvolvimento
 

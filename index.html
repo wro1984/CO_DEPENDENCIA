@@ -33,6 +33,12 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--
 .ib:active{background:rgba(255,255,255,.26)}
 .ib svg{width:19px;height:19px}
 .ib:disabled{opacity:.35;cursor:default}
+/* voltar ao HUB dos apps (classe própria: .ib mais abaixo é a bolinha "i" das explicações) */
+.bhub{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none;color:#fff;text-decoration:none}
+.bhub:active{background:rgba(255,255,255,.26)}
+.bhub:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bhub svg{width:19px;height:19px}
+.bhub[hidden]{display:none}
 h1{font-size:17px;margin:0;font-weight:650;flex:1;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
 h1 small{font-size:10px;font-weight:700;letter-spacing:.6px;background:rgba(255,255,255,.18);border-radius:6px;padding:2px 6px}
 .sub{position:sticky;top:62px;z-index:9;background:var(--card);border-bottom:1px solid var(--line)}
@@ -395,6 +401,7 @@ body:not(.pg-painel) .fab,.fab[hidden]{display:none}
 </style></head>
 <body>
 <header><div class="wrap"><div class="hrow">
+  <a class="bhub" id="btHub" href="/" aria-label="Voltar ao HUB dos apps" title="HUB dos apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
   <h1>Dependência de Campo <small>HML</small></h1>
   <button class="ib" id="bLimpar" aria-label="Limpar filtros: voltar para a data mais recente e todas as regionais" title="Limpar filtros" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14l-5.5 6.5V17l-3 2v-8.5z"/><path d="M16 14l5 5M21 14l-5 5"/></svg></button>
 </div></div></header>
@@ -407,11 +414,11 @@ body:not(.pg-painel) .fab,.fab[hidden]{display:none}
 </div></nav>
 <button class="fab" id="fabShare" aria-label="Compartilhar a imagem do painel" title="Compartilhar o painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
 <div class="toast" id="toast"></div>
-<script src="protecao.js?v=0.1.0"></script>
+<script src="protecao.js?v=0.1.1"></script>
 <script src="leaflet.js?v=1.9.4"></script>
 <script src="municipios.js?v=1"></script>
 <script src="mapa-base.js?v=1"></script>
-<script src="config.js?v=0.1.0"></script>
-<script src="cripto.js?v=0.1.0"></script>
-<script src="app.js?v=0.1.0"></script>
+<script src="config.js?v=0.1.1"></script>
+<script src="cripto.js?v=0.1.1"></script>
+<script src="app.js?v=0.1.1"></script>
 </body></html>
