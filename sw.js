@@ -1,11 +1,11 @@
 /* Dependência de Campo — service worker (escopo /CO_DEPENDENCIA/).
  * Outros apps moram no mesmo endereço (wro1984.github.io): este só mexe nos caches que começam com "co-dependencia-v".
  * O dados.json NÃO passa por aqui: vem do Worker da Cloudflare (outro endereço) e o app guarda a cópia cifrada sozinho (cache "co-dependencia-dados"). */
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const CACHE = 'co-dependencia-v' + VERSION;
 const CORE = ['./', 'index.html', 'app.js?v=' + VERSION, 'cripto.js?v=' + VERSION, 'config.js?v=' + VERSION, 'protecao.js?v=' + VERSION,
   'leaflet.js?v=1.9.4', 'municipios.js?v=1', 'mapa-base.js?v=1', 'leaflet.css?v=1.9.4', 'html2canvas.min.js?v=1.4.1', 'manifest.webmanifest',
-  'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2'];
+  'icons/icon-192.png?v=3', 'icons/icon-512.png?v=3', 'icons/icon-maskable-512.png?v=3'];
 
 // instala mesmo se algum arquivo faltar (um arquivo ausente não pode travar a atualização do app)
 self.addEventListener('install', e => {

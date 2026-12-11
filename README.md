@@ -27,6 +27,7 @@ Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo.
 | 0.1.0 | Primeira versão de homologação: o modelo 3.10.0 com dados cifrados do MAPI (HUB), modo MAPI, sem `data.txt`, sem dado aberto no aparelho, CSP e service worker próprios |
 | 0.1.1 | Botão **voltar ao HUB** no topo (escondido dentro do MAPI) |
 | 0.1.2 | O "Recarregar o app" só limpa o service worker e os caches deste app (antes apagava os de todos os apps do mesmo endereço) |
+| 0.1.3 | Ícone de 192 px refeito a partir do de 512 (o do modelo tinha o fundo roxo incompleto e aparecia branco e cortado no tile do HUB) |
 
 ## Desenvolvimento
 
