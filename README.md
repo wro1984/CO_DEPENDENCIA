@@ -2,7 +2,7 @@
 
 Atividades com e sem chamada e a **Dependência de Campo** (atividades com chamada ÷ atividades) por **Dia, Semana e Mês**, por regional, cluster, estado e cidade, com mapa e pesquisa. Aberto pelo **HUB** dos apps.
 
-É a versão de homologação do app modelo (PWA "Painel - Dependência de Campo" 3.10.0): **o mesmo desenho e as mesmas regras**, com os dados vindo do MAPI, cifrados, em vez de um `data.txt` público.
+É a versão de homologação do app modelo (PWA "Painel - Dependência de Campo", hoje na 3.11.1): **o mesmo desenho e as mesmas regras**, com os dados vindo do MAPI, cifrados, em vez de um `data.txt` público.
 
 ## Como funciona
 
@@ -18,7 +18,7 @@ No MAPI, o mesmo app abre num quadro em **modo MAPI** (`?mapi`): recebe os dados
 - **Localidade**: mapa (Regionais › Clusters ou Estados › Cidades) com Atividades, Chamadas, Dependência ou **Var. dep.**, filtrado em conjunto com a lista de baixo.
 - **Pesquisa**: Regional, Cluster, Estado, Cidade, Escritório ou AT, com resumo, evolução (7·15·30·60 dias), seis cartões de análise com pop-up e o calendário da dependência.
 
-Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo.
+Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo. O histórico de mudanças do modelo está em `ALTERACOES.md` (copiado dele; aplicar o que estiver acima da versão do modelo que este app já traz).
 
 ## Versões
 
@@ -28,6 +28,7 @@ Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo.
 | 0.1.1 | Botão **voltar ao HUB** no topo (escondido dentro do MAPI) |
 | 0.1.2 | O "Recarregar o app" só limpa o service worker e os caches deste app (antes apagava os de todos os apps do mesmo endereço) |
 | 0.1.3 | Ícone de 192 px refeito a partir do de 512 (o do modelo tinha o fundo roxo incompleto e aparecia branco e cortado no tile do HUB) |
+| 0.2.0 | Traz as mudanças do modelo 3.11.0 e 3.11.1 (Pesquisa com ✕, filtro que só remove, hierarquia ES/AT no cartão "mais crítico", cartões da Análise em três linhas, linhas suaves nos pop-ups). Detalhes em `ALTERACOES.md` |
 
 ## Desenvolvimento
 

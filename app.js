@@ -1,7 +1,7 @@
 /* Dependência de Campo — app (modelo da Repaginação do Nível de Serviço): Painel · Localidade · Pesquisa */
 (function () {
   'use strict';
-  const APP_VERSION = '0.1.3';                 // homologação; o desenho e as regras são os do modelo 3.10.0
+  const APP_VERSION = '0.2.0';                 // homologação; o desenho e as regras são os do modelo 3.11.1 (ver ALTERACOES.md)
   const FORMATO = 3;                           // formato dos dados que o MAPI publica (dependencia_app.FORMATO; mudar os dois juntos)
   const $ = s => document.querySelector(s);
 
@@ -832,7 +832,7 @@
     const ph = { R: 'Digite o nome da regional', C: 'Digite o nome do cluster', U: 'Digite o estado ou a sigla', M: 'Digite o nome da cidade', E: 'Digite o nome ou o código do escritório', A: 'Digite o código ou o nome do AT' }[t];
     // retrátil: fechada fica só o cabeçalho com a lupa à direita; aberta fica como sempre foi
     if (!S.pqCaixa) return `<section class="card fech" id="cPesq"><button class="ch pqab" data-act="pqabre" aria-expanded="false" aria-label="Abrir a pesquisa"><h2>Pesquisar</h2><span class="lupa">${IC.lupa}</span></button></section>`;
-    return `<section class="card" id="cPesq"><div class="ch"><button class="pqab" data-act="pqfecha" aria-expanded="true" aria-label="Fechar a pesquisa"><h2>Pesquisar</h2></button></div>
+    return `<section class="card" id="cPesq"><div class="ch"><button class="pqab" data-act="pqfecha" aria-expanded="true" aria-label="Fechar a pesquisa"><h2>Pesquisar</h2></button><button class="pqx" data-act="pqfecha" aria-label="Fechar a pesquisa sem mudar nada" title="Fechar">✕</button></div>
       <div class="tipos" role="tablist" aria-label="O que pesquisar">${TIPOS_PQ.map(x => `<button data-pqtipo="${x}" class="${t === x ? 'on' : ''}" aria-pressed="${t === x}">${TIPO_NOME[x]}</button>`).join('')}</div>
       <div class="busca">${IC.lupa}<input id="qBusca" type="search" inputmode="search" autocomplete="off" placeholder="${ph}" value="${esc(S.pqTexto)}" aria-label="${ph}">${S.pqTexto ? '<button class="limpa" data-act="pqlimpa" aria-label="Apagar a pesquisa">✕</button>' : ''}</div>
       <div id="resBox">${S.pqAberta ? resultados() : ''}</div>
@@ -845,7 +845,12 @@
   const UN = () => S.per === 'DIA' ? ['dia', 'dias'] : S.per === 'SEMANA' ? ['semana', 'semanas'] : ['mês', 'meses'];
   const curto = p => p.tipo === 'DIA' ? diaCurto(p.inicio) : rotuloCurto(p);
   function faixaPesq(e) {
-    if (e) return faixaFiltro(e, 'pqfora');
+    if (e) {
+      const pai = paiDe(e);
+      return `<div class="filtro dupla"><button class="fbody" data-act="pqfora" aria-label="Trocar o filtro ${esc(escNome(e))} por outro">
+        <span class="ft"><small>${TIPO_NOME[e.t]}</small><b>${esc(nomeDe(e))}</b>${pai ? `<em>${esc(pai)}</em>` : ''}</span></button>
+        <button class="fx" data-act="pqtira" aria-label="Tirar o filtro de ${esc(escNome(e))}" title="Tirar o filtro">✕</button></div>`;
+    }
     return `<div class="filtro tudo"><span class="ft"><small>Sem filtro</small><b>Todas as regionais</b><em>exibindo tudo</em></span></div>`;
   }
   function cardResumoPesq(e, meds) {
@@ -956,12 +961,47 @@
       <div class="leg"><span><i style="background:#99CC33"></i>Normal</span><span><i style="background:#FF9901"></i>Em atenção</span><span><i style="background:#EC357D"></i>Crítico</span><span>contra a mediana ${demais()}</span></div></section>`;
   }
   // cartões de análise: sempre os mesmos 6, para qualquer pesquisa (ficam verdes quando está tudo bem)
+  // ---------------- hierarquia para o cartão "mais crítico" ----------------
+  const CHAVE_DE = {
+    R: L => L[2] || SEM_REGIONAL, C: L => (L[2] || SEM_REGIONAL) + SEP + (L[3] || SEM_REGIONAL), U: L => L[4] || SEM_REGIONAL,
+    M: L => (L[4] || SEM_REGIONAL) + SEP + (L[6] || SEM_REGIONAL), E: L => L[7] || L[8] || null, A: L => L[1] ? L[0] + SEP + L[1] : null
+  };
+  // soma, num período, as atividades de cada recorte do tipo T que estão DENTRO do recorte e (e nulo = tudo)
+  function filhosNo(p, e, T) {
+    const out = {}, fe = e ? CHAVE_DE[e.t] : null, ft = CHAVE_DE[T];
+    for (const [s0, e0] of (p.rg || [p.r])) for (let i = s0; i < e0; i++) {
+      const L = D.locs[D.rl[i]];
+      if (fe && fe(L) !== e.k) continue;
+      const k = ft(L); if (!k) continue;
+      const x = out[k] || (out[k] = { a: 0, c: 0 }); x.a += D.ra[i]; x.c += D.rc[i];
+    }
+    return out;
+  }
+  const TIT_FILHO = { R: 'Regional mais crítica', C: 'Cluster mais crítico', M: 'Cidade mais crítica', E: 'Escritório (ES) mais crítico', A: 'Área telefônica (AT) mais crítica' };
+  // ES e AT aparecem com a sigla e o nome (o pessoal conhece mais pela sigla)
+  function rotFilho(e) {
+    const d = DIM[e.t][e.k] || {};
+    if (e.t === 'E') return d.cod && d.nome && d.nome !== d.cod ? `${d.cod} · ${d.nome}` : (d.nome || e.k);
+    return nomeDe(e);
+  }
+  // próximo nível: o primeiro da lista que tenha pelo menos 2 itens para comparar.
+  // SP tem ES/AT; fora de SP o mínimo é a cidade. Um nível com 1 item só (ex.: cluster com um único
+  // escritório) é pulado e desce para o seguinte, senão o cartão compararia o item com ele mesmo.
+  const ORDEM_FILHO = { R: ['C', 'E', 'A', 'M'], U: ['M', 'A'], C: ['E', 'A', 'M'], E: ['A'], M: ['A'], A: [] };
+  function tipoFilho(e, ate) {
+    if (!e) return 'R';
+    for (const T of ORDEM_FILHO[e.t] || []) {
+      const f = filhosNo(P[ate], e, T); const ks = Object.keys(f).filter(k => k !== SEM_REGIONAL);
+      if (ks.length >= 2) return T;
+    }
+    return null;
+  }
   function cardsAnalise(e, meds) {
     ESC = e;
     const ate = S.sel, hist = P.slice(0, ate + 1).map((p, i) => ({ p, i, dc: dcDe(valor(p)) })).filter(x => x.dc != null);
     const curV = valor(P[ate]); ESC = null;
     const [u1, uN] = UN(), cards = [];
-    const card = (st, tit, val, sub, id) => cards.push(`<button class="an ${st}" data-an="${id}" aria-haspopup="dialog" aria-label="${esc(tit)}: ${esc(String(val).replace(/<[^>]+>/g, ''))}. Toque para ver o gráfico e a explicação"><span class="at">${tit}</span><b>${val}</b><small>${sub}</small><svg class="anv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
+    const card = (st, tit, val, sub, id) => cards.push(`<button class="an col ${st}" data-an="${id}" aria-haspopup="dialog" aria-label="${esc(tit)}: ${esc(String(val).replace(/<[^>]+>/g, ''))}. Toque para ver o gráfico e a explicação"><span class="at">${tit}</span><b>${val}</b><small>${sub}</small><svg class="anv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
     if (!hist.length) return '';
     AN = { e, meds, hist, ate, cur: curV };   // guardado para o pop-up de cada cartão
     // 1) maior pico e 2) menor dependência
@@ -985,20 +1025,24 @@
     for (let j = hist.length - 1; j >= 0 && hist[j].i === ate - (hist.length - 1 - j); j--) { const m = meds[hist[j].i]; if (m != null && hist[j].dc > m) seq++; else break; }
     card(seq >= 3 ? 'bad' : seq >= 1 ? 'warn' : 'ok', 'Acima da mediana', seq ? `${seq} ${seq === 1 ? u1 : uN} seguido${seq === 1 ? '' : 's'}` : 'Não está', `até ${esc(curto(P[ate]))}`, 'seq');
     AN.seq = seq;
-    // 6) onde olhar: o filho mais crítico (com volume) ou a comparação com o total
-    const filhos = !e ? ['R', null] : e.t === 'R' ? ['C', e.k] : e.t === 'U' ? ['M', e.k] : null;
-    if (filhos) {
-      const g = agg(P[ate]), tf = filhos[0];
-      const base = filhos[1] == null ? Object.entries(g.R).filter(([k]) => k !== SEM_REGIONAL) : Object.entries((g[e.t][e.k] || { sub: {} }).sub).map(([n, x]) => [e.k + SEP + n, x]);
-      const minA = Math.max(20, Math.round(curV.a * .02));
-      const cand = base.filter(([, x]) => x.a >= minA);
+    // 6) onde olhar: desce um nível na hierarquia e mostra o mais crítico (com volume)
+    //    todas → regional → cluster → (SP) escritório ES → área telefônica AT
+    //    estado → cidade → (SP) AT;  cluster fora de SP → cidade (nível mínimo da VIVO2)
+    const tf = tipoFilho(e, ate);
+    if (tf) {
+      const atual = filhosNo(P[ate], e, tf);
+      const minA = Math.max(tf === 'A' ? 15 : 20, Math.round(curV.a * .02));
+      const cand = Object.entries(atual).filter(([k, x]) => k !== SEM_REGIONAL && x.a >= minA);
+      const tit6 = TIT_FILHO[tf];
       if (cand.length) {
-        const [pk, px] = cand.reduce((a, b) => dcDe(b[1]) > dcDe(a[1]) ? b : a);
-        const ep = { t: tf, k: pk }, mpk = medianaEm(P, ate, ep), sp = sta(dcDe(px), mpk);
-        const tit6 = filhos[1] == null ? 'Regional mais crítica' : tf === 'C' ? 'Cluster mais crítico' : 'Cidade mais crítica';
-        card(sp, tit6, `${esc(nomeDe(ep))} · ${pct(dcDe(px))}`, `${fmtInt(px.a)} atividades${mpk != null ? ` · mediana própria ${pct(mpk)}` : ''}`, 'onde');
-        AN.onde = { tit: tit6, tf, ep, sp, minA, cand: cand.map(([k, x]) => { const ek = { t: tf, k }, m = medianaEm(P, ate, ek); return { e: ek, v: x, dc: dcDe(x), med: m, st: sta(dcDe(x), m) }; }).sort((a, b) => b.dc - a.dc) };
-      } else card('ok', 'Ponto mais crítico', '—', 'sem volume suficiente', 'nada');
+        // mediana de cada candidato só com as atividades dentro do recorte escolhido (um ES pode estar em mais de um cluster)
+        const series = P.map((p, j) => j === ate ? atual : filhosNo(p, e, tf));
+        const medDe = k => mediana(series.filter((_, j) => j !== ate).map(f => f[k] ? dcDe(f[k]) : null));
+        const lista = cand.map(([k, x]) => { const ek = { t: tf, k }, m = medDe(k); return { e: ek, v: x, dc: dcDe(x), med: m, st: sta(dcDe(x), m) }; }).sort((a, b) => b.dc - a.dc);
+        const c0 = lista[0];
+        card(c0.st, tit6, `${esc(rotFilho(c0.e))} · ${pct(c0.dc)}`, `${fmtInt(c0.v.a)} atividades${c0.med != null ? ` · mediana própria ${pct(c0.med)}` : ''}`, 'onde');
+        AN.onde = { tit: tit6, tf, ep: c0.e, sp: c0.st, minA, cand: lista };
+      } else card('ok', tit6, '—', 'sem volume suficiente nesta data', 'nada');
     } else {
       const tot = dcDe(P[ate]), d = dcDe(curV);
       const st6 = d == null || tot == null ? 'na' : d <= tot ? 'ok' : d <= tot * (1 + ATENCAO) ? 'warn' : 'bad';
@@ -1153,7 +1197,13 @@
     const x = o.barras ? (j => L + (j + .5) * (W - L - R) / n) : (j => n < 2 ? (L + W - R) / 2 : L + j * (W - L - R) / (n - 1)), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
     let s = `<svg class="agraf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.rotulo || 'Gráfico da dependência')}">`;
     for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ece6f3"/><text x="${L - 5}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="#8a7f98">${n1(v)}%</text>`; }
-    const linha = (arr, cor, extra) => { const ps = arr.map((v, j) => v == null ? null : `${x(j).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean); return ps.length > 1 ? `<polyline points="${ps.join(' ')}" fill="none" stroke="${cor}" ${extra}/>` : ''; };
+    // linha suave (mesma curva dos gráficos do Painel), quebrando onde não há valor
+    const linha = (arr, cor, extra) => {
+      let o = '', seg = [];
+      const fecha = () => { if (seg.length > 1) o += `<path d="${curva(seg)}" fill="none" stroke="${cor}" ${extra}/>`; seg = []; };
+      arr.forEach((v, j) => { if (v == null) fecha(); else seg.push([+x(j).toFixed(1), +y(v).toFixed(1)]); });
+      fecha(); return o;
+    };
     if (o.faixa) { const [a, b] = o.faixa; s += `<rect x="${x(a) - 7}" y="${T - 6}" width="${x(b) - x(a) + 14}" height="${H - T - B + 12}" rx="8" fill="#fde7f0"/>`; }
     if (o.med) s += linha(o.med, '#9b8fab', 'stroke-width="1.5" stroke-dasharray="4 4"');
     if (o.total) s += linha(o.total, '#0164C9', 'stroke-width="2" stroke-dasharray="6 4"');
@@ -1175,12 +1225,12 @@
     return s + '</svg>';
   }
   function barrasAn(itens, total) {
-    const W = 340, lin = 30, H = itens.length * lin + 8, L = 112, R = 46;
+    const W = 340, lin = 30, H = itens.length * lin + 8, L = 138, R = 46;
     const mx = Math.max(...itens.map(c => c.dc), total || 0) * 1.05;
     const x = v => L + v / mx * (W - L - R);
     let s = `<svg class="agraf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dependência dos maiores">`;
     itens.forEach((c, j) => {
-      const y = 4 + j * lin, nm = nomeDe(c.e), curtoNm = nm.length > 17 ? nm.slice(0, 16) + '…' : nm;
+      const y = 4 + j * lin, nm = rotFilho(c.e), curtoNm = nm.length > 19 ? nm.slice(0, 18) + '…' : nm;
       s += `<text x="${L - 7}" y="${y + 17}" text-anchor="end" font-size="11.5" font-weight="${j ? 600 : 800}" fill="#2a1d3a">${esc(curtoNm)}<title>${esc(nm)}</title></text>`
         + `<rect x="${L}" y="${y + 5}" width="${Math.max(2, x(c.dc) - L)}" height="17" rx="5" fill="${COR_ST[c.st]}"/>`
         + (c.med != null ? `<line x1="${x(c.med)}" x2="${x(c.med)}" y1="${y + 2}" y2="${y + 25}" stroke="#2a1d3a" stroke-width="2"/>` : '')
@@ -1231,15 +1281,17 @@
         : `<p>Na data escolhida (${esc(curto(atual.p))}), ${esc(suj)} está <b>na mediana ou abaixo</b>: ${pct(atual.dc)} contra ${pct(m)}.</p>`;
       txt += `<p class="regra">Como é classificado: 3 ou mais ${uN} seguidos acima = crítico; 1 ou 2 = atenção; nenhum = normal.</p>`;
     } else if (id === 'onde') {
-      const o = AN.onde, top = o.cand.slice(0, 8), c0 = o.cand[0];
-      tit = o.tit; st = o.sp; val = `${nomeDe(o.ep)} · ${pct(c0.dc)}`; quando = curto(P[ate]);
+      const o = AN.onde, top = o.cand.slice(0, 8), c0 = o.cand[0], masc = o.tf === 'C' || o.tf === 'E';
+      const nm0 = rotFilho(o.ep);
+      tit = o.tit; st = o.sp; val = `${nm0} · ${pct(c0.dc)}`; quando = curto(P[ate]);
       graf = barrasAn(top, dcDe(cur));
       leg = `<div class="aleg"><span><i style="background:${COR_ST.ok}"></i>Normal</span><span><i style="background:${COR_ST.warn}"></i>Atenção</span><span><i style="background:${COR_ST.bad}"></i>Crítico</span><span><i class="tr pr"></i>mediana própria</span><span><i class="tz"></i>${esc(e ? nmE : 'total')}</span></div>`;
-      const nomeTipo = { R: 'regionais', C: 'clusters', M: 'cidades' }[o.tf];
-      txt = `<p>Entre ${e ? `${o.tf === 'M' ? 'as' : 'os'} ${o.cand.length} ${nomeTipo} de ${esc(nmE)}` : `as ${o.cand.length} regionais`} com pelo menos ${fmtInt(o.minA)} atividades em ${esc(curto(P[ate]))}, ${o.tf === 'C' ? 'o' : 'a'} de maior dependência é <b>${esc(nomeDe(o.ep))}</b>: <b>${pct(c0.dc)}</b> (${fmtInt(c0.v.a)} atividades, ${fmtInt(c0.v.c)} com chamada).</p>`
-        + (c0.med != null ? `<p>A mediana própria ${o.tf === 'C' ? 'dele' : 'dela'} é ${pct(c0.med)}: ficou ${pp(c0.dc - c0.med)} ${c0.dc >= c0.med ? 'acima' : 'abaixo'}. Situação: <b>${STXT[c0.st]}</b>. O gráfico mostra ${o.tf === 'C' ? 'os' : 'as'} ${top.length} ${o.tf === 'C' ? 'maiores' : 'maiores'}; o traço preto é a mediana de cada uma e a linha azul, ${e ? 'a de ' + esc(nmE) : 'o total'} (${pct(dcDe(cur))}).</p>` : '')
+      const nomeTipo = { R: 'regionais', C: 'clusters', M: 'cidades', E: 'escritórios (ES)', A: 'áreas telefônicas (AT)' }[o.tf];
+      txt = `<p>Entre ${e ? `${masc ? 'os' : 'as'} ${o.cand.length} ${nomeTipo} de ${esc(nmE)}` : `as ${o.cand.length} regionais`} com pelo menos ${fmtInt(o.minA)} atividades em ${esc(curto(P[ate]))}, ${masc ? 'o' : 'a'} de maior dependência é <b>${esc(nm0)}</b>: <b>${pct(c0.dc)}</b> (${fmtInt(c0.v.a)} atividades, ${fmtInt(c0.v.c)} com chamada).</p>`
+        + (c0.med != null ? `<p>A mediana própria ${masc ? 'dele' : 'dela'} é ${pct(c0.med)}: ficou ${pp(c0.dc - c0.med)} ${c0.dc >= c0.med ? 'acima' : 'abaixo'}. Situação: <b>${STXT[c0.st]}</b>. O gráfico mostra ${masc ? 'os' : 'as'} ${top.length} de maior dependência; o traço preto é a mediana de cada ${masc ? 'um' : 'uma'} e a linha azul, ${e ? 'a de ' + esc(nmE) : 'o total'} (${pct(dcDe(cur))}).</p>` : '')
+        + (o.tf === 'E' || o.tf === 'A' ? `<p class="regra"><b>ES</b> = escritório; <b>AT</b> = área telefônica. Só São Paulo (VIVO1) tem ES e AT; nos demais estados (VIVO2) o nível mais detalhado é a cidade.${o.tf === 'E' && e && e.t === 'C' ? ' Um escritório pode atender mais de um cluster: aqui conta só a parte dele dentro deste cluster.' : ''}</p>` : '')
         + `<p class="regra">Locais com poucas atividades ficam de fora para não distorcer (um dia com 3 atividades e 2 chamadas daria 67%).</p>`;
-      extra = `<button class="btn anpq" data-anpq="1">Pesquisar ${esc(nomeDe(o.ep))}</button>`;
+      extra = `<button class="btn anpq" data-anpq="1">Pesquisar ${esc(nm0)}</button>`;
     } else if (id === 'total') {
       const t = AN.total; tit = 'Frente ao total'; st = t.st; val = t.d == null || t.tot == null ? '—' : `${t.d > t.tot ? '+' : t.d < t.tot ? '−' : ''}${pp(t.d - t.tot)}`; quando = curto(P[ate]);
       graf = grafAn(hist, { total: hist.map(h => dcDe(h.p)), destaque: [hist[hist.length - 1].i], rotulo: 'Comparação com o total' });
@@ -1360,6 +1412,7 @@
     if (d.act === 'prev' && S.sel > 0) { manter(() => { S.sel--; }); return; }
     if (d.act === 'next' && S.sel < P.length - 1) { manter(() => { S.sel++; }); return; }
     if (d.act === 'semesc') { manter(() => { S.esc = null; }); return; }
+    if (d.act === 'pqtira') { manter(() => { S.pq = null; S.pqTexto = ''; S.pqAberta = false; S.pqCaixa = false; }); return; }
     if (d.act === 'pqfora') { manter(() => { S.pq = null; S.pqTexto = ''; S.pqAberta = true; S.pqCaixa = true; }); focarBusca(); return; }
     if (d.act === 'pqlimpa') { manter(() => { S.pqTexto = ''; S.pqAberta = true; }); focarBusca(); return; }
     if (d.act === 'mapall') { manter(() => { S.mapSel = null; S.mapFit = true; }); if (MAP) { MAP.closePopup(); desenharMapa(); } return; }
