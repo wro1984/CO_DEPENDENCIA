@@ -1,5 +1,8 @@
-/* Proteção: se o app não iniciar (arquivo antigo em cache, erro, falta de arquivo), mostra como recarregar em vez de ficar parado em "Carregando…" */
+/* Proteção: se o app não iniciar (arquivo antigo em cache, erro, falta de arquivo), mostra como recarregar em vez de ficar parado em "Carregando…".
+ * O "Recarregar o app" mexe SÓ no que é deste app (o service worker deste escopo e os caches "co-dependencia-"): outros apps moram no mesmo endereço
+ * (wro1984.github.io) e não podem perder service worker nem cache. */
 (function () {
+  var PREFIXO = 'co-dependencia-';
   function aviso(msg) {
     if (window.DCPainel) return;
     var m = document.getElementById('main'); if (!m || m.getAttribute('data-aviso')) return;
@@ -8,8 +11,13 @@
     document.getElementById('bRecarregar').onclick = function () {
       var fim = function () { location.replace(location.pathname + '?r=' + Date.now()); };
       var ps = [];
-      if ('serviceWorker' in navigator) ps.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-      if (window.caches) ps.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+      var escopo = new URL('./', location.href).href;
+      if ('serviceWorker' in navigator) ps.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.filter(function (r) { return r.scope === escopo; }).map(function (r) { return r.unregister(); }));
+      }));
+      if (window.caches) ps.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return k.indexOf(PREFIXO) === 0 && k !== PREFIXO + 'dados'; }).map(function (k) { return caches.delete(k); }));
+      }));
       Promise.all(ps).then(fim, fim);
     };
   }

@@ -8,5 +8,6 @@
 - **Formato dos dados** (`dados.dados`): o mesmo que o modelo guardava no aparelho (`FORMATO` 3: `per`, `locs`, `rl`, `ra`, `rc`, `dataRef`, `linhas`, `avisos`). `FORMATO` aqui e `FORMATO` em `dependencia_app.py` (MAPI) mudam juntos.
 - **Modo MAPI** (`?mapi`): manda `co-dependencia:pronto` ao pai e só aceita `co-dependencia:dados` de `window.parent`. Nunca aceite mensagem de outra origem/janela.
 - **CSP** em `index.html`: `connect-src` só o Worker de `config.js` (endereço novo = mudar os dois); `img-src` aceita só `server.arcgisonline.com` (nomes de cidades do mapa); sem script inline (a proteção de "app não iniciou" é o `protecao.js`).
+- **Apps vizinhos**: moram no mesmo endereço (wro1984.github.io). `protecao.js` e `sw.js` só mexem no escopo e nos caches `co-dependencia-`; nunca desregistre service worker nem apague cache dos outros.
 - `setInterval`/atualização para quando `document.hidden`.
 - Testes: `npm test`. A fixture é gerada com as funções do MAPI: `MAPI_DIR=/caminho/do/mapi5 python3 tests/gerar_fixture.py`.

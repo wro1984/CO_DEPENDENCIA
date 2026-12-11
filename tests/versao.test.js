@@ -49,6 +49,12 @@ test('o service worker só mexe nos próprios caches', () => {
   assert.ok(!/caches\.delete\(k\)/.test(sw.replace("keys.filter(k => k.startsWith('co-dependencia-v') && k !== CACHE).map(k => caches.delete(k))", '')));
 });
 
+test('a proteção só mexe no service worker e nos caches deste app', () => {
+  const pr = ler('protecao.js');
+  assert.ok(pr.includes("PREFIXO = 'co-dependencia-'") && pr.includes('r.scope === escopo'));
+  assert.ok(!/caches\.delete\(k\)/.test(pr.replace("k.indexOf(PREFIXO) === 0 && k !== PREFIXO + 'dados'; }).map(function (k) { return caches.delete(k); }", '')));
+});
+
 test('a credencial do HUB só é lida (nunca apagada, criada ou gravada)', () => {
   const c = ler('cripto.js'), a = ler('app.js');
   assert.ok(!a.includes('co-hub-acesso'));                                   // só o cripto.js toca no banco do HUB

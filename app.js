@@ -1,7 +1,7 @@
 /* Dependência de Campo — app (modelo da Repaginação do Nível de Serviço): Painel · Localidade · Pesquisa */
 (function () {
   'use strict';
-  const APP_VERSION = '0.1.1';                 // homologação; o desenho e as regras são os do modelo 3.10.0
+  const APP_VERSION = '0.1.2';                 // homologação; o desenho e as regras são os do modelo 3.10.0
   const FORMATO = 3;                           // formato dos dados que o MAPI publica (dependencia_app.FORMATO; mudar os dois juntos)
   const $ = s => document.querySelector(s);
 
