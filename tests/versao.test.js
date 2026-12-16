@@ -18,12 +18,12 @@ test('versões iguais', () => {
 test('todo arquivo do app está no CORE do service worker e no index.html', () => {
   const core = ler('sw.js'), html = ler('index.html');
   for (const f of ['index.html', 'app.js', 'cripto.js', 'config.js', 'protecao.js', 'leaflet.js', 'municipios.js', 'mapa-base.js', 'leaflet.css',
-    'html2canvas.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'])
+    'html2canvas.min.js', 'tipos-os.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'])
     assert.ok(core.includes(`'${f}`), f);
-  for (const f of ['protecao.js', 'leaflet.js', 'municipios.js', 'mapa-base.js', 'config.js', 'cripto.js', 'app.js']) assert.ok(html.includes(`src="${f}?v=`), f);
+  for (const f of ['protecao.js', 'leaflet.js', 'municipios.js', 'mapa-base.js', 'config.js', 'cripto.js', 'tipos-os.js', 'app.js']) assert.ok(html.includes(`src="${f}?v=`), f);
   // ordem: a proteção primeiro, os dados do mapa antes do app, config e cripto antes do app
   const pos = f => html.indexOf(`src="${f}?v=`);
-  assert.ok(pos('protecao.js') < pos('leaflet.js') && pos('config.js') < pos('app.js') && pos('cripto.js') < pos('app.js') && pos('mapa-base.js') < pos('app.js'));
+  assert.ok(pos('protecao.js') < pos('leaflet.js') && pos('config.js') < pos('app.js') && pos('cripto.js') < pos('app.js') && pos('mapa-base.js') < pos('app.js') && pos('tipos-os.js') < pos('app.js'));
 });
 
 test('sem script inline e o endereço dos dados bate com a CSP', () => {

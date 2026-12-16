@@ -55,6 +55,33 @@ main{padding:12px 12px calc(92px + var(--safe-b))}
 .ch{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .ch h2{font-size:13px;margin:0;color:var(--p700);letter-spacing:.4px;text-transform:uppercase;flex:1}
 .lbl{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.4px;text-transform:uppercase}
+/* cartão "Dependência por grupo" */
+.gabas{margin:2px 0 12px}
+.gabas button{flex:1}
+.gbs{display:flex;flex-direction:column}
+.gb{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0 0 11px;font:inherit;color:inherit}
+.gb.pai{cursor:pointer}
+.gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.gn{display:flex;align-items:baseline;gap:4px;min-width:0;flex-wrap:wrap}
+.gn b{color:var(--ink)} .gn small{font-size:11px;color:var(--ink3);font-weight:600}
+.gch{width:12px;height:12px;color:var(--p500);align-self:center;transition:transform .15s;flex:none}
+.gch.ab{transform:rotate(90deg)}
+.gp{font-size:13px;font-weight:800;white-space:nowrap}
+.gp.c-ok{color:var(--ok)} .gp.c-warn{color:var(--warn)} .gp.c-bad{color:var(--bad)} .gp.c-na,.gp.pouco{color:var(--ink3)}
+.gtr{position:relative;height:12px;background:var(--p50);border-radius:6px;margin-top:4px}
+.gtr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.g-ok{background:#99CC33} .g-warn{background:#FF9901} .g-bad{background:#EC357D} .g-na{background:#cfc6da}
+.gref{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.ggr{border-left:3px solid var(--p100);padding-left:8px;margin:-3px 0 10px 4px}
+/* combinações: mesma cor, mais clara, para diferenciar do produto */
+.gb.fi .g-ok{background:#cce69a} .gb.fi .g-warn{background:#ffcc80} .gb.fi .g-bad{background:#f7a8c6} .gb.fi .g-na{background:#e4deec}
+.gb.fi{margin:0 0 9px} .gb.fi .gt{font-size:12px} .gb.fi .gtr{height:7px} .gb.fi .gref{top:-2px;bottom:-2px}
+.gb.sel .gn b{color:var(--p700);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gleg{display:flex;align-items:flex-start;gap:6px;font-size:11px;color:var(--ink3);margin-top:2px}
+.gleg i{flex:none;width:2px;height:12px;margin-top:1px;background:var(--ink)}
+.gnota{font-size:11px;color:var(--ink3);margin:6px 0 0;line-height:1.35}
+.lbl2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lsum{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* navegação do período */
 .nav{display:flex;align-items:center;gap:6px;min-width:0}
 .nav .a{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--p700);flex:none}
@@ -71,6 +98,33 @@ main{padding:12px 12px calc(92px + var(--safe-b))}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 /* valor do período */
 .hero{display:flex;align-items:flex-end;gap:12px;margin:2px 0 8px}
+/* cápsulas de filtro do cartão principal: Rede · Tipo de OS · Produto (entre a barra da mediana e o gráfico) */
+.fcaps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:12px 0 2px}
+.fcap{position:relative;min-width:0}
+#cMapa .fcaps{margin:10px 0 12px}
+.rsm + .fcaps{margin:14px 0 4px}
+.cap{display:flex;width:100%;justify-content:center;align-items:center;gap:2px;min-width:0;font-size:12px;font-weight:650;color:var(--p700);background:var(--p50);border:1px solid var(--p100);border-radius:999px;padding:6px 5px 6px 7px;letter-spacing:-.1px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.cap svg{width:12px;height:12px;opacity:.7;flex:none}
+@media (max-width:340px){.cap{font-size:11px;padding:6px 3px 6px 5px}.fcaps{gap:4px}}
+.cap>span.ct{overflow:hidden;text-overflow:ellipsis}
+.cap.on{background:var(--p100);border-color:var(--p300);font-weight:750}
+.cap[aria-expanded="true"]{border-color:var(--p300)}
+.cap.so{cursor:default;opacity:.75;padding-right:11px}
+.fmenu{left:0;right:auto;min-width:170px}
+.fc-prod .fmenu{left:auto;right:0}
+.pmenu{min-width:250px;max-width:calc(100vw - 40px)}
+.pgr{padding:2px 0 6px}
+.pmenu .ppai{font-weight:750}
+.pfil{display:flex;flex-wrap:wrap;gap:5px;padding:0 6px 0 12px}
+.pmenu .pfil button{display:inline-flex;width:auto;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.pmenu .pfil button.sub{background:var(--p50);border-color:var(--p200);color:var(--p700)}
+.fmenu .vazio{opacity:.42}
+.fmenu button.vazio{flex-wrap:wrap}
+.fmenu button.vazio small{flex-basis:100%;order:3;text-align:left;font-size:11px;font-weight:500;color:var(--ink2);margin-top:1px}
+.pmenu .pfil button.vazio{border-style:dashed}
+.pnota{font-size:11.5px;color:var(--ink2);margin:0 8px 6px;line-height:1.35}
+.pmenu .pfil button.on{background:var(--p100);border-color:var(--p300);color:var(--p700);font-weight:750}
+.rdt{color:var(--p700,#642A90)}
 .big{font-size:44px;font-weight:750;letter-spacing:-1.2px;line-height:1}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .ok{color:var(--ok);background:var(--okbg)} .warn{color:var(--warn);background:var(--warnbg)} .bad{color:var(--bad);background:var(--badbg)} .na{color:var(--ink2);background:var(--line)}
@@ -426,11 +480,12 @@ body:not(.pg-painel) .fab,.fab[hidden]{display:none}
 </div></nav>
 <button class="fab" id="fabShare" aria-label="Compartilhar a imagem do painel" title="Compartilhar o painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
 <div class="toast" id="toast"></div>
-<script src="protecao.js?v=0.2.0"></script>
+<script src="protecao.js?v=0.3.0"></script>
 <script src="leaflet.js?v=1.9.4"></script>
 <script src="municipios.js?v=1"></script>
 <script src="mapa-base.js?v=1"></script>
-<script src="config.js?v=0.2.0"></script>
-<script src="cripto.js?v=0.2.0"></script>
-<script src="app.js?v=0.2.0"></script>
+<script src="config.js?v=0.3.0"></script>
+<script src="cripto.js?v=0.3.0"></script>
+<script src="tipos-os.js?v=1"></script>
+<script src="app.js?v=0.3.0"></script>
 </body></html>

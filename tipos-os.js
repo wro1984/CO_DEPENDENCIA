@@ -1,0 +1,68 @@
+// Tabela de acrônimos do tipo de atividade (GA_XA_WORK_ORDER_SERVICE_TYPE)
+// Fonte: TIPO_OS_ACRONIMO.txt (temp_transicao/pwa_dependencia_campo), 55 acrônimos.
+// Cada acrônimo: [tipo de OS (grupo), produto, tipo de OS original, especificação]
+//  - tipo de OS (grupo): INSTALAÇÃO · ALTERAÇÃO · REPARO (DESCONEXÃO e ATIVIDADE ficam fora do SELECT)
+//  - produto: BANDA · LINHA · TV e as combinações (BANDA + LINHA, BANDA + TV, TV + LINHA, TRIPLE PLAY),
+//    além de DG, CASA INTELIGENTE, CABISTA e SATELITE.
+// Filtro de produto: um acrônimo conta em TODOS os produtos que ele tem
+// (ex.: BANDA + TV conta em Banda e em TV; TRIPLE PLAY conta em Banda, Linha e TV).
+// Acrônimo que não está aqui (ex.: AL_MT) ou vazio entra só no total, sem tipo e sem produto.
+window.TIPOS_OS = {
+    AL_CI: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "TV + NOVO SERV CASA INTELIGENTE"],
+    AL_DG: ["ALTERAÇÃO", "DG", "ALTERAÇÃO", "DG"],
+    AL_EL: ["ALTERAÇÃO", "LINHA", "ALTERAÇÃO", "EXTENSÃO DE LINHA"],
+    AL_EPBL: ["ALTERAÇÃO", "BANDA", "ALTERAÇÃO", "NOVO SERVIÇO ADICIONAL DE BL"],
+    AL_ME3P: ["ALTERAÇÃO", "TRIPLE PLAY", "ALTERAÇÃO", "MUDANÇA DE ENDEREÇO TRIPLE PLAY"],
+    AL_MEB: ["ALTERAÇÃO", "BANDA", "ALTERAÇÃO", "MUDANÇA DE ENDEREÇO BANDA"],
+    AL_MEBTV: ["ALTERAÇÃO", "BANDA + TV", "ALTERAÇÃO", "MUDANÇA DE ENDEREÇO BANDA + TV"],
+    AL_MEL: ["ALTERAÇÃO", "LINHA", "ALTERAÇÃO", "MUDANÇA DE ENDEREÇO LINHA"],
+    AL_MELB: ["ALTERAÇÃO", "BANDA + LINHA", "ALTERAÇÃO", "MUDANCA DE ENDERECO LINHA + BANDA"],
+    AL_METV: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "MUDANCA DE ENDERECO TV"],
+    AL_NPTV: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "NOVO PONTO TV"],
+    AL_REPBL: ["ALTERAÇÃO", "BANDA", "ALTERAÇÃO", "REINSTALAÇÃO PONTO ADICIONAL DE WI FI"],
+    AL_RITV: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "REDE INTERNA TV"],
+    AL_RL: ["ALTERAÇÃO", "LINHA", "ALTERAÇÃO", "REINSTALAÇÃO DE LINHA"],
+    AL_RPBL: ["ALTERAÇÃO", "BANDA", "ALTERAÇÃO", "RETIRAR SERVIÇO ADICIONAL DE BL"],
+    AL_RPTV: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "RETIRAR PONTO TV"],
+    AL_TETV: ["ALTERAÇÃO", "TV", "ALTERAÇÃO", "NOVO EQUIPAMENTO TV"],
+    AT_MCA: ["ATIVIDADE", "CABISTA", "ATIVIDADE", "MANUAL DE CABISTA"],
+    AT_MSAT: ["ATIVIDADE", "SATELITE", "ATIVIDADE", "MANUAL DE INSTALAÇÃO SATELITE"],
+    BD_CI: ["REPARO", "CASA INTELIGENTE", "DEFEITO", "CASA INTELIGENTE"],
+    DE_3P: ["DESCONEXÃO", "TRIPLE PLAY", "DESCONEXÃO", "LINHA + BANDA + TV"],
+    DE_B: ["DESCONEXÃO", "BANDA", "DESCONEXÃO", "BANDA"],
+    DE_BTV: ["DESCONEXÃO", "BANDA", "DESCONEXÃO", "DUAL BANDA LARGA / TV"],
+    DE_L: ["DESCONEXÃO", "LINHA", "DESCONEXÃO", "LINHA"],
+    DE_LB: ["DESCONEXÃO", "BANDA + LINHA", "DESCONEXÃO", "BANDA LARGA + LINHA"],
+    DE_LOG: ["DESCONEXÃO", "TRIPLE PLAY", "DESCONEXÃO", "LINHA + BANDA + TV"],
+    DE_LOG2: ["DESCONEXÃO", "BANDA", "DESCONEXÃO", "BANDA LARGA"],
+    DE_LTV: ["DESCONEXÃO", "TV + LINHA", "DESCONEXÃO", "LINHA + TV"],
+    DE_ME3P: ["DESCONEXÃO", "TRIPLE PLAY", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO TRIPLE PLAY"],
+    DE_MEB: ["DESCONEXÃO", "BANDA", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO BANDA"],
+    DE_MEBTV: ["DESCONEXÃO", "BANDA + TV", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO BANDA + TV"],
+    DE_MEL: ["DESCONEXÃO", "LINHA", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO LINHA"],
+    DE_MELB: ["DESCONEXÃO", "BANDA + LINHA", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO LINHA + BANDA"],
+    DE_METV: ["DESCONEXÃO", "TV", "DESCONEXÃO", "MUDANÇA DE ENDEREÇO TV"],
+    DE_TV: ["DESCONEXÃO", "TV", "DESCONEXÃO", "TV"],
+    DO_B: ["ALTERAÇÃO", "BANDA", "DOWNGRADE", "BANDA LARGA"],
+    IN_3P: ["INSTALAÇÃO", "TRIPLE PLAY", "INSTALAÇÃO", "TRIPLE PLAY"],
+    IN_B: ["INSTALAÇÃO", "BANDA", "INSTALAÇÃO", "BANDA LARGA"],
+    IN_BA: ["INSTALAÇÃO", "BANDA", "INSTALAÇÃO", "BANDA LARGA AVULSA"],
+    IN_BL: ["INSTALAÇÃO", "BANDA + LINHA", "INSTALAÇÃO", "DUAL BANDA LARGA / LINHA"],
+    IN_BTV: ["INSTALAÇÃO", "BANDA + TV", "INSTALAÇÃO", "DUAL BANDA + TV"],
+    IN_BTVA: ["INSTALAÇÃO", "TRIPLE PLAY", "INSTALAÇÃO", "BANDA LARGA + TV SEM LINHA"],
+    IN_L: ["INSTALAÇÃO", "BANDA + LINHA", "INSTALAÇÃO", "DUAL BANDA LARGA / LINHA"],
+    IN_LB: ["INSTALAÇÃO", "BANDA + LINHA", "INSTALAÇÃO", "DUAL BANDA LARGA / LINHA"],
+    IN_LNPTV: ["INSTALAÇÃO", "TV + LINHA", "INSTALAÇÃO", "LINHA + NOVO PONTO TV"],
+    IN_LRPTV: ["INSTALAÇÃO", "TV + LINHA", "INSTALAÇÃO", "LINHA + RETIRAR PONTO TV"],
+    IN_LTETV: ["INSTALAÇÃO", "TV + LINHA", "INSTALAÇÃO", "LINHA + NOVO EQUIPAMENTO TV"],
+    IN_LTV: ["INSTALAÇÃO", "TV + LINHA", "INSTALAÇÃO", "LINHA + TV"],
+    IN_LTVA: ["INSTALAÇÃO", "TV + LINHA", "INSTALAÇÃO", "LINHA + TV AVULSA"],
+    IN_TV: ["INSTALAÇÃO", "TV", "INSTALAÇÃO", "TV"],
+    IN_TVA: ["INSTALAÇÃO", "TV", "INSTALAÇÃO", "TV AVULSA"],
+    TT_B: ["REPARO", "BANDA", "DEFEITO", "BANDA"],
+    TT_L: ["REPARO", "LINHA", "DEFEITO", "LINHA"],
+    TT_TV: ["REPARO", "TV", "DEFEITO", "TV"],
+    UP_B: ["ALTERAÇÃO", "BANDA", "UPGRADE", "BANDA LARGA"],
+};
+// produtos de cada acrônimo como letras: B = Banda, L = Linha, T = TV ('' = nenhum dos três)
+window.PRODUTO_LETRAS = { 'BANDA': 'B', 'LINHA': 'L', 'TV': 'T', 'BANDA + LINHA': 'BL', 'BANDA + TV': 'BT', 'TV + LINHA': 'LT', 'TRIPLE PLAY': 'BLT' };
