@@ -2,7 +2,7 @@
 
 Atividades com e sem chamada e a **Dependência de Campo** (atividades com chamada ÷ atividades) por **Dia, Semana e Mês**, por regional, cluster, estado e cidade, com mapa e pesquisa. Aberto pelo **HUB** dos apps.
 
-É a versão de homologação do app modelo (PWA "Painel - Dependência de Campo", hoje na 3.11.1): **o mesmo desenho e as mesmas regras**, com os dados vindo do MAPI, cifrados, em vez de um `data.txt` público.
+É a versão de homologação do app modelo (PWA "Painel - Dependência de Campo", hoje na 3.15.3): **o mesmo desenho e as mesmas regras**, com os dados vindo do MAPI, cifrados, em vez de um `data.txt` público.
 
 ## Como funciona
 
@@ -28,6 +28,7 @@ Detalhes das telas e das regras de situação: ver o `LEIAME.md` do modelo. O hi
 | 0.1.1 | Botão **voltar ao HUB** no topo (escondido dentro do MAPI) |
 | 0.1.2 | O "Recarregar o app" só limpa o service worker e os caches deste app (antes apagava os de todos os apps do mesmo endereço) |
 | 0.1.3 | Ícone de 192 px refeito a partir do de 512 (o do modelo tinha o fundo roxo incompleto e aparecia branco e cortado no tile do HUB) |
+| 0.3.0 | Traz as mudanças do modelo 3.12.0 a 3.15.3: filtros de **Rede** (Vivo 1 / Vivo 2), **Tipo de OS** (Instalação, Alteração, Reparo) e **Produto** (Banda, Voz, TV e as combinações) valendo para o app inteiro (Painel, Localidade, Pesquisa, medianas e situação); total e média da janela nos gráficos; cartão **Dependência por grupo** (Rede · Tipo de OS · Produto). Os dados ganharam o bloco `tipos` (coluna TIPOS_OS do SELECT v3, conferida no MAPI); a tabela de acrônimos fica em `tipos-os.js`. Sem `tipos` (MAPI antigo), só a cápsula de Rede aparece |
 | 0.2.0 | Traz as mudanças do modelo 3.11.0 e 3.11.1 (Pesquisa com ✕, filtro que só remove, hierarquia ES/AT no cartão "mais crítico", cartões da Análise em três linhas, linhas suaves nos pop-ups). Detalhes em `ALTERACOES.md` |
 
 ## Desenvolvimento

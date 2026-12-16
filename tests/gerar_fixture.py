@@ -5,6 +5,8 @@
 A pessoa de teste é A0001 / lago-vento-pedra (a mesma do pacote de exemplo do HUB). Os locais são cidades de verdade (a posição no mapa vem
 do arquivo do IBGE do app), mas regionais, clusters, ATs e TODOS os números são inventados. O conteúdo passa pelas mesmas funções da
 publicação (montar_dados + coletar + montar_pacote), com compressão ligada para exercitar o caminho gzip.
+Desde a 0.3.0 as linhas trazem a coluna TIPOS_OS (SELECT v3): atividades e com chamada de cada linha divididas por acrônimo (os de
+tipos-os.js e um fora da tabela, AL_MT); o mês é a soma dos dias, acrônimo por acrônimo.
 """
 import json
 import os
@@ -45,6 +47,29 @@ LOCAIS = [
 ]
 
 
+# acrônimos e peso (Instalação, Alteração e Reparo; AL_MT fica fora da tabela, só no total)
+ACRS = [("IN_B", 18), ("IN_BTV", 6), ("IN_3P", 3), ("IN_BL", 4), ("IN_TV", 2), ("AL_MEB", 5), ("AL_MELB", 2), ("AL_EL", 1), ("UP_B", 3),
+        ("TT_B", 30), ("TT_L", 6), ("TT_TV", 8), ("AL_MT", 1)]
+
+
+def dividir(a, c):
+    """Divide a atividades (c com chamada) entre os acrônimos: {acr: [a, c]} com a soma exata."""
+    pesos = [rnd.uniform(0.5, 1.5) * w for _, w in ACRS]
+    tot = sum(pesos)
+    q = [int(a * p / tot) for p in pesos]
+    for _ in range(a - sum(q)):
+        q[rnd.randrange(len(q))] += 1
+    ch = [0] * len(q)
+    for _ in range(c):
+        livres = [i for i in range(len(q)) if ch[i] < q[i]]
+        ch[rnd.choice(livres)] += 1
+    return {ACRS[i][0]: [q[i], ch[i]] for i in range(len(q)) if q[i]}
+
+
+def tipos_os(d):
+    return ";".join(f"{k}:{v[0]}:{v[1]}" for k, v in sorted(d.items())) or None
+
+
 def linhas_do_mock():
     dias = [REF - timedelta(days=n) for n in range(209, -1, -1)]      # 210 dias de base
     por_dia = {}
@@ -55,7 +80,7 @@ def linhas_do_mock():
             # um dia ruim em Salvador (dependência alta) para o app mostrar "Crítico"
             dep_ = L[15] * (1.9 if (L[7] == "Salvador" and d == REF) else 1.0) * rnd.uniform(0.7, 1.3)
             c = min(a, int(round(a * dep_)))
-            por_dia[(d, L[0], L[1])] = (a, c)
+            por_dia[(d, L[0], L[1])] = (a, c, dividir(a, c))
 
     def base(L):
         return dict(CNL=L[0], AT_=L[1] or None, REG_ACR=L[3], REGIONAL=L[2], CLUSTER_=L[4], UF_=L[5], ESTADO_=L[6], CIDADE_=L[7],
@@ -64,8 +89,9 @@ def linhas_do_mock():
     out = []
     for d in dias[-60:]:
         for L in LOCAIS:
-            a, c = por_dia[(d, L[0], L[1])]
-            out.append(dict(base(L), PERIODO="DATA", DATA=datetime(d.year, d.month, d.day), QUANTIDADE_DIAS=1, QTD_ATIVIDADES=a, QTD_ATIVIDADES_COM_CHAMADA=c))
+            a, c, t = por_dia[(d, L[0], L[1])]
+            out.append(dict(base(L), PERIODO="DATA", DATA=datetime(d.year, d.month, d.day), QUANTIDADE_DIAS=1, QTD_ATIVIDADES=a, QTD_ATIVIDADES_COM_CHAMADA=c,
+                            TIPOS_OS=tipos_os(t)))
     meses = sorted({date(d.year, d.month, 1) for d in dias if d >= date(2026, 6, 1)})
     for m in meses:
         ds = [d for d in dias if d.year == m.year and d.month == m.month]
@@ -73,7 +99,14 @@ def linhas_do_mock():
         for L in LOCAIS:
             a = sum(por_dia[(d, L[0], L[1])][0] for d in ds)
             c = sum(por_dia[(d, L[0], L[1])][1] for d in ds)
-            out.append(dict(base(L), PERIODO="MES", DATA=datetime(m.year, m.month, 1), QUANTIDADE_DIAS=qd, QTD_ATIVIDADES=a, QTD_ATIVIDADES_COM_CHAMADA=c))
+            t = {}
+            for d in ds:
+                for k, (x, y) in por_dia[(d, L[0], L[1])][2].items():
+                    t.setdefault(k, [0, 0])
+                    t[k][0] += x
+                    t[k][1] += y
+            out.append(dict(base(L), PERIODO="MES", DATA=datetime(m.year, m.month, 1), QUANTIDADE_DIAS=qd, QTD_ATIVIDADES=a, QTD_ATIVIDADES_COM_CHAMADA=c,
+                            TIPOS_OS=tipos_os(t)))
     return out
 
 
